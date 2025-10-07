@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SI Keuangan GKP — Internal</title>
+
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Icons -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+      rel="stylesheet"
+    />
+
+    <!-- Day.js & Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/dayjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dayjs@1/locale/id.js"></script>
+    <script>
+      dayjs.locale("id");
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="bg-light">
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+      <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#"
+          ><i class="bi bi-bank2 me-2"></i>SI Keuangan GKP</a
+        >
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div id="mainNav" class="collapse navbar-collapse">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0" id="navMenu">
+            <li class="nav-item">
+              <a class="nav-link active" data-section="dashboard" href="#"
+                >Dashboard</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-section="transaksi" href="#"
+                >Transaksi</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-section="kehadiran" href="#"
+                >Kehadiran</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-section="anggaran" href="#">Anggaran</a>
+            </li>
+            <li class="nav-item dropdown">
+              <a
+                class="nav-link dropdown-toggle"
+                data-bs-toggle="dropdown"
+                href="#"
+                role="button"
+                >Master Data</a
+              >
+              <ul class="dropdown-menu">
+                <li>
+                  <a class="dropdown-item" data-section="master-akun" href="#"
+                    >Akun</a
+                  >
+                </li>
+                <li>
+                  <a class="dropdown-item" data-section="master-dept" href="#"
+                    >Departemen/Komisi</a
+                  >
+                </li>
+              </ul>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-section="laporan" href="#">Laporan</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" data-section="backup" href="#">Backup</a>
+            </li>
+          </ul>
+
+          <div class="d-flex align-items-center gap-3">
+            <span
+              id="bannerRole"
+              class="badge bg-warning text-dark d-none"
+            ></span>
+            <button id="btnLogin" class="btn btn-outline-light btn-sm">
+              <i class="bi bi-box-arrow-in-right me-1"></i>Login
+            </button>
+            <button id="btnLogout" class="btn btn-outline-light btn-sm d-none">
+              <i class="bi bi-box-arrow-right me-1"></i>Logout
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- REMINDER -->
+    <div
+      id="reminderBar"
+      class="alert alert-warning border-0 rounded-0 mb-0 d-none"
+      role="alert"
+    >
+      <div class="container d-flex align-items-center justify-content-between">
+        <div>
+          <i class="bi bi-bell me-2"></i><strong>Pengingat:</strong> Laporan
+          bulan <span id="reminderMonth"></span> belum tervalidasi lengkap.
+          Mohon selesaikan validasi.
+        </div>
+        <button class="btn btn-sm btn-outline-dark" data-section="laporan">
+          Buka Laporan
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <main class="container my-4">
+      <!-- DASHBOARD -->
+      <section id="section-dashboard">
+        <div class="row g-3 mb-3">
+          <div class="col-12 col-md-4">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <div
+                  class="d-flex justify-content-between align-items-center mb-2"
+                >
+                  <h6 class="card-title m-0">Pemasukan Bulan Ini</h6>
+                  <i class="bi bi-coin fs-5 text-success"></i>
+                </div>
+                <div id="cardIncome" class="display-6 fw-bold">Rp 0</div>
+                <small class="text-muted"
+                  >Validasi & draft digabung (indikatif)</small
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <div
+                  class="d-flex justify-content-between align-items-center mb-2"
+                >
+                  <h6 class="card-title m-0">Pengeluaran Bulan Ini</h6>
+                  <i class="bi bi-cart-dash fs-5 text-danger"></i>
+                </div>
+                <div id="cardExpense" class="display-6 fw-bold">Rp 0</div>
+                <small class="text-muted"
+                  >Validasi & draft digabung (indikatif)</small
+                >
+              </div>
+            </div>
+          </div>
+          <div class="col-12 col-md-4">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <div
+                  class="d-flex justify-content-between align-items-center mb-2"
+                >
+                  <h6 class="card-title m-0">Netto Bulan Ini</h6>
+                  <i class="bi bi-graph-up-arrow fs-5 text-primary"></i>
+                </div>
+                <div id="cardNet" class="display-6 fw-bold">Rp 0</div>
+                <small class="text-muted">Pemasukan - Pengeluaran</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between">
+              <h6 class="card-title">
+                Tren Pemasukan vs Pengeluaran (12 bulan)
+              </h6>
+              <div class="d-flex gap-2">
+                <input
+                  type="month"
+                  id="trendStart"
+                  class="form-control form-control-sm"
+                />
+                <button
+                  class="btn btn-sm btn-outline-primary"
+                  id="btnReloadTrend"
+                >
+                  <i class="bi bi-arrow-clockwise me-1"></i>Segarkan
+                </button>
+              </div>
+            </div>
+            <canvas
+              id="trendChart"
+              height="80"
+              class="mt-3"
+              aria-label="Grafik tren keuangan"
+              role="img"
+            ></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRANSAKSI -->
+      <section id="section-transaksi" class="d-none">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="card-title m-0">Transaksi</h5>
+              <div class="d-flex gap-2">
+                <input
+                  type="month"
+                  id="filterMonth"
+                  class="form-control form-control-sm"
+                />
+                <input
+                  type="text"
+                  id="filterSearch"
+                  placeholder="Cari keterangan/ref..."
+                  class="form-control form-control-sm"
+                />
+                <button
+                  class="btn btn-sm btn-outline-secondary"
+                  id="btnClearFilter"
+                >
+                  Bersihkan
+                </button>
+                <button
+                  class="btn btn-sm btn-primary role-bendahara-only"
+                  id="btnAddTrx"
+                >
+                  <i class="bi bi-plus-lg me-1"></i>Tambah
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Jenis</th>
+                    <th>Departemen</th>
+                    <th>Akun</th>
+                    <th class="text-end">Jumlah</th>
+                    <th>Ref</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="trxTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KEHADIRAN -->
+      <section id="section-kehadiran" class="d-none">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="card-title m-0">Kehadiran per Departemen</h5>
+              <div class="d-flex gap-2">
+                <input
+                  type="month"
+                  id="attFilterMonth"
+                  class="form-control form-control-sm"
+                />
+                <button
+                  class="btn btn-sm btn-outline-secondary"
+                  id="btnAttClear"
+                >
+                  Bersihkan
+                </button>
+                <button
+                  class="btn btn-sm btn-primary role-bendahara-only"
+                  id="btnAddAtt"
+                >
+                  <i class="bi bi-plus-lg me-1"></i>Tambah
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Tanggal</th>
+                    <th>Departemen</th>
+                    <th class="text-end">Laki-laki</th>
+                    <th class="text-end">Perempuan</th>
+                    <th class="text-end">Anak</th>
+                    <th class="text-end">Total</th>
+                    <th>Keterangan</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="attTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANGGARAN -->
+      <section id="section-anggaran" class="d-none">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="card-title m-0">Anggaran Tahunan</h5>
+              <div class="d-flex gap-2">
+                <input
+                  type="number"
+                  id="budgetYear"
+                  class="form-control form-control-sm"
+                  min="2020"
+                  max="2100"
+                  step="1"
+                  value="2025"
+                />
+                <button
+                  class="btn btn-sm btn-outline-primary"
+                  id="btnLoadBudget"
+                >
+                  <i class="bi bi-search me-1"></i>Tampilkan
+                </button>
+                <button
+                  class="btn btn-sm btn-primary role-admin-only"
+                  id="btnAddBudget"
+                >
+                  <i class="bi bi-plus-lg me-1"></i>Tambah
+                </button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Departemen</th>
+                    <th>Akun</th>
+                    <th class="text-end">Anggaran</th>
+                    <th class="text-end">Realisasi</th>
+                    <th class="text-end">Sisa</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="budgetTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MASTER AKUN -->
+      <section id="section-master-akun" class="d-none">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="card-title m-0">Master Akun</h5>
+              <button
+                class="btn btn-sm btn-primary role-admin-only"
+                id="btnAddAkun"
+              >
+                <i class="bi bi-plus-lg me-1"></i>Tambah Akun
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Kode</th>
+                    <th>Nama Akun</th>
+                    <th>Jenis</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="akunTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MASTER DEPARTEMEN -->
+      <section id="section-master-dept" class="d-none">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h5 class="card-title m-0">Master Departemen/Komisi</h5>
+              <button
+                class="btn btn-sm btn-primary role-admin-only"
+                id="btnAddDept"
+              >
+                <i class="bi bi-plus-lg me-1"></i>Tambah Departemen
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Kode</th>
+                    <th>Nama</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="deptTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LAPORAN -->
+      <section id="section-laporan" class="d-none">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <div class="d-flex flex-wrap gap-2 align-items-end mb-3">
+              <div>
+                <label class="form-label small mb-1">Periode dari</label>
+                <input
+                  type="date"
+                  id="repFrom"
+                  class="form-control form-control-sm"
+                />
+              </div>
+              <div>
+                <label class="form-label small mb-1">sampai</label>
+                <input
+                  type="date"
+                  id="repTo"
+                  class="form-control form-control-sm"
+                />
+              </div>
+              <div>
+                <label class="form-label small mb-1"
+                  >Hanya transaksi tervalidasi</label
+                ><br />
+                <input
+                  type="checkbox"
+                  id="repValidatedOnly"
+                  class="form-check-input"
+                  checked
+                />
+              </div>
+              <button class="btn btn-sm btn-outline-primary" id="btnRunReport">
+                <i class="bi bi-funnel me-1"></i>Terapkan
+              </button>
+              <button
+                class="btn btn-sm btn-outline-secondary"
+                id="btnExportCSV"
+              >
+                <i class="bi bi-download me-1"></i>Export CSV
+              </button>
+            </div>
+
+            <h6 class="mb-2">Ringkas</h6>
+            <div class="row g-3 mb-3">
+              <div class="col-12 col-md-4">
+                <div class="p-3 border rounded bg-body-tertiary">
+                  <div class="small text-muted">Total Pemasukan</div>
+                  <div id="repIncome" class="fs-5 fw-semibold">Rp 0</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-3 border rounded bg-body-tertiary">
+                  <div class="small text-muted">Total Pengeluaran</div>
+                  <div id="repExpense" class="fs-5 fw-semibold">Rp 0</div>
+                </div>
+              </div>
+              <div class="col-12 col-md-4">
+                <div class="p-3 border rounded bg-body-tertiary">
+                  <div class="small text-muted">Netto</div>
+                  <div id="repNet" class="fs-5 fw-semibold">Rp 0</div>
+                </div>
+              </div>
+            </div>
+
+            <h6 class="mb-2">Per Akun</h6>
+            <div class="table-responsive mb-3">
+              <table class="table table-sm table-striped">
+                <thead class="table-light">
+                  <tr>
+                    <th>Akun</th>
+                    <th class="text-end">Jumlah</th>
+                  </tr>
+                </thead>
+                <tbody id="repByAkun"></tbody>
+              </table>
+            </div>
+
+            <h6 class="mb-2">Per Departemen</h6>
+            <div class="table-responsive mb-3">
+              <table class="table table-sm table-striped">
+                <thead class="table-light">
+                  <tr>
+                    <th>Departemen</th>
+                    <th class="text-end">Jumlah</th>
+                  </tr>
+                </thead>
+                <tbody id="repByDept"></tbody>
+              </table>
+            </div>
+
+            <h6 class="mb-2">Budget vs Realisasi (Tervalidasi)</h6>
+            <div class="table-responsive mb-3">
+              <table class="table table-sm">
+                <thead class="table-light">
+                  <tr>
+                    <th>Tahun</th>
+                    <th>Departemen</th>
+                    <th>Akun</th>
+                    <th class="text-end">Anggaran</th>
+                    <th class="text-end">Realisasi</th>
+                    <th class="text-end">Sisa</th>
+                  </tr>
+                </thead>
+                <tbody id="repBudget"></tbody>
+              </table>
+            </div>
+
+            <h6 class="mb-2">Rekap Khusus Persembahan</h6>
+            <div class="table-responsive mb-3">
+              <table class="table table-sm table-striped">
+                <thead class="table-light">
+                  <tr>
+                    <th>Kategori</th>
+                    <th class="text-end">Jumlah</th>
+                  </tr>
+                </thead>
+                <tbody id="repSpecial"></tbody>
+              </table>
+            </div>
+
+            <h6 class="mb-2">Rekap Kehadiran Per Departemen</h6>
+            <div class="table-responsive">
+              <table class="table table-sm table-striped">
+                <thead class="table-light">
+                  <tr>
+                    <th>Departemen</th>
+                    <th class="text-end">Laki-laki</th>
+                    <th class="text-end">Perempuan</th>
+                    <th class="text-end">Anak</th>
+                    <th class="text-end">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="repAttend"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BACKUP -->
+      <section id="section-backup" class="d-none">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Backup & Restore</h5>
+            <p class="text-muted small">
+              Cadangkan data ke file JSON atau muat kembali dari file JSON.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+              <button class="btn btn-success" id="btnExportJSON">
+                <i class="bi bi-cloud-download me-1"></i>Export JSON
+              </button>
+              <label class="btn btn-outline-secondary mb-0">
+                <i class="bi bi-cloud-upload me-1"></i>Import JSON
+                <input
+                  type="file"
+                  id="importJSON"
+                  accept="application/json"
+                  hidden
+                />
+              </label>
+              <button class="btn btn-outline-danger" id="btnWipe">
+                <i class="bi bi-trash me-1"></i>Hapus Semua Data (dev)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODALS -->
+
+    <!-- Login -->
+    <div class="modal fade" id="loginModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" id="formLogin">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-person-lock me-2"></i>Login Pengguna
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Tutup"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Username</label>
+              <input
+                id="loginUser"
+                class="form-control"
+                autocomplete="username"
+                required
+              />
+            </div>
+            <div class="mb-2">
+              <label class="form-label">Password</label>
+              <input
+                id="loginPass"
+                type="password"
+                class="form-control"
+                autocomplete="current-password"
+                required
+              />
+            </div>
+            <div class="form-text">
+              Demo akun: admin/admin123, bendahara/12345, validator/12345
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-primary" type="submit">Masuk</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Transaksi -->
+    <div class="modal fade" id="trxModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-lg">
+        <form class="modal-content" id="formTrx">
+          <input type="hidden" id="trxId" />
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-receipt-cutoff me-2"></i>Form Transaksi
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Tutup"
+            ></button>
+          </div>
+          <div class="modal-body row g-3">
+            <div class="col-12 col-md-4">
+              <label class="form-label">Tanggal</label>
+              <input type="date" id="trxDate" class="form-control" required />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Jenis</label>
+              <select id="trxType" class="form-select" required>
+                <option value="IN">Pemasukan</option>
+                <option value="OUT">Pengeluaran</option>
+              </select>
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Departemen</label>
+              <select id="trxDept" class="form-select" required></select>
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">Akun</label>
+              <select id="trxAkun" class="form-select" required></select>
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Jumlah (Rp)</label>
+              <input
+                type="number"
+                id="trxAmt"
+                class="form-control"
+                min="0"
+                step="100"
+                required
+              />
+            </div>
+
+            <div class="col-12 col-md-6">
+              <label class="form-label">Ref/No. Bukti (opsional)</label>
+              <input
+                id="trxRef"
+                class="form-control"
+                placeholder="mis. KUM-2025-10-001"
+              />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Status</label>
+              <select id="trxStatus" class="form-select">
+                <option value="draft">Draft</option>
+                <option value="validated">Validated</option>
+              </select>
+              <div class="form-text small">
+                Hanya <em>Validator</em> yang boleh set ke
+                <strong>Validated</strong>.
+              </div>
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Keterangan</label>
+              <textarea
+                id="trxNote"
+                class="form-control"
+                rows="2"
+                placeholder="mis. Persembahan kantong 1 KUM minggu 1"
+              ></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              id="btnDelTrx"
+              type="button"
+              class="btn btn-outline-danger me-auto d-none"
+            >
+              <i class="bi bi-trash me-1"></i>Hapus
+            </button>
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-save me-1"></i>Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Kehadiran -->
+    <div class="modal fade" id="attModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" id="formAtt">
+          <input type="hidden" id="attId" />
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-people me-2"></i>Form Kehadiran
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Tutup"
+            ></button>
+          </div>
+          <div class="modal-body row g-3">
+            <div class="col-12 col-md-6">
+              <label class="form-label">Tanggal</label>
+              <input type="date" id="attDate" class="form-control" required />
+            </div>
+            <div class="col-12 col-md-6">
+              <label class="form-label">Departemen</label>
+              <select id="attDept" class="form-select" required></select>
+            </div>
+
+            <div class="col-12 col-md-4">
+              <label class="form-label">Laki-laki</label>
+              <input
+                type="number"
+                id="attM"
+                class="form-control"
+                min="0"
+                step="1"
+                value="0"
+                required
+              />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Perempuan</label>
+              <input
+                type="number"
+                id="attF"
+                class="form-control"
+                min="0"
+                step="1"
+                value="0"
+                required
+              />
+            </div>
+            <div class="col-12 col-md-4">
+              <label class="form-label">Anak</label>
+              <input
+                type="number"
+                id="attC"
+                class="form-control"
+                min="0"
+                step="1"
+                value="0"
+                required
+              />
+            </div>
+
+            <div class="col-12">
+              <label class="form-label">Keterangan</label>
+              <input id="attNote" class="form-control" placeholder="opsional" />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              id="btnDelAtt"
+              type="button"
+              class="btn btn-outline-danger me-auto d-none"
+            >
+              <i class="bi bi-trash me-1"></i>Hapus
+            </button>
+            <button class="btn btn-primary" type="submit">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Akun -->
+    <div class="modal fade" id="akunModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" id="formAkun">
+          <input type="hidden" id="akunId" />
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-journal me-2"></i>Master Akun
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Tutup"
+            ></button>
+          </div>
+          <div class="modal-body row g-3">
+            <div class="col-12 col-md-4">
+              <label class="form-label">Kode</label>
+              <input id="akunKode" class="form-control" required />
+            </div>
+            <div class="col-12 col-md-8">
+              <label class="form-label">Nama Akun</label>
+              <input id="akunNama" class="form-control" required />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Jenis</label>
+              <select id="akunJenis" class="form-select" required>
+                <option value="IN">Pendapatan</option>
+                <option value="OUT">Beban/Pengeluaran</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              id="btnDelAkun"
+              type="button"
+              class="btn btn-outline-danger me-auto d-none"
+            >
+              <i class="bi bi-trash me-1"></i>Hapus
+            </button>
+            <button class="btn btn-primary" type="submit">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Departemen -->
+    <div class="modal fade" id="deptModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" id="formDept">
+          <input type="hidden" id="deptId" />
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-people me-2"></i>Master Departemen/Komisi
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Tutup"
+            ></button>
+          </div>
+          <div class="modal-body row g-3">
+            <div class="col-12 col-md-4">
+              <label class="form-label">Kode</label>
+              <input id="deptKode" class="form-control" required />
+            </div>
+            <div class="col-12 col-md-8">
+              <label class="form-label">Nama</label>
+              <input id="deptNama" class="form-control" required />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              id="btnDelDept"
+              type="button"
+              class="btn btn-outline-danger me-auto d-none"
+            >
+              <i class="bi bi-trash me-1"></i>Hapus
+            </button>
+            <button class="btn btn-primary" type="submit">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Anggaran -->
+    <div class="modal fade" id="budgetModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog">
+        <form class="modal-content" id="formBudget">
+          <input type="hidden" id="budgetId" />
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-wallet2 me-2"></i>Anggaran
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+              aria-label="Tutup"
+            ></button>
+          </div>
+          <div class="modal-body row g-3">
+            <div class="col-12">
+              <label class="form-label">Tahun</label>
+              <input
+                type="number"
+                id="budgetTahun"
+                class="form-control"
+                min="2020"
+                max="2100"
+                required
+              />
+            </div>
+            <div class="col-12">
+              <label class="form-label">Departemen</label>
+              <select id="budgetDept" class="form-select" required></select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Akun (beban)</label>
+              <select id="budgetAkun" class="form-select" required></select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Nilai Anggaran (Rp)</label>
+              <input
+                type="number"
+                id="budgetAmt"
+                class="form-control"
+                min="0"
+                step="100000"
+                required
+              />
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              id="btnDelBudget"
+              type="button"
+              class="btn btn-outline-danger me-auto d-none"
+            >
+              <i class="bi bi-trash me-1"></i>Hapus
+            </button>
+            <button class="btn btn-primary" type="submit">Simpan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

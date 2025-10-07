@@ -1,0 +1,31 @@
+/* Sentuhan kecil biar adem dilihat */
+body {
+  scroll-behavior: smooth;
+}
+
+.nav-link,
+.dropdown-item {
+  cursor: pointer;
+}
+
+.card .display-6 {
+  letter-spacing: -0.5px;
+}
+
+.table td,
+.table th {
+  vertical-align: middle;
+}
+
+#reminderBar button[data-section] {
+  white-space: nowrap;
+}
+
+.modal .form-text.small {
+  font-size: 0.8rem;
+}
+
+/* Kolom angka rata kanan */
+.text-end input[type="number"] {
+  text-align: right;
+}
